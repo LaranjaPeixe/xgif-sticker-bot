@@ -1,0 +1,36 @@
+services:
+  xgif-sticker-bot:
+    build: .
+    restart: unless-stopped
+    init: true
+    read_only: true
+    cap_drop: [ALL]
+    security_opt:
+      - no-new-privileges:true
+    cpus: 0.80
+    mem_limit: 448m
+    pids_limit: 96
+    stop_grace_period: 45s
+    tmpfs:
+      - /tmp:size=128m,mode=1777,noexec,nosuid,nodev
+    secrets:
+      - bot_token
+    environment:
+      DATA_DIR: /data
+      BOT_TOKEN_FILE: /run/secrets/bot_token
+      BOT_OWNER_ID: ${BOT_OWNER_ID:-}
+      PACK_TITLE: ${PACK_TITLE:-我的 X 动图}
+    volumes:
+      - sticker-data:/data
+    logging:
+      driver: json-file
+      options:
+        max-size: "2m"
+        max-file: "3"
+
+volumes:
+  sticker-data:
+
+secrets:
+  bot_token:
+    file: ./bot_token
